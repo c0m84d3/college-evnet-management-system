@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Event Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4361ee">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="EventHub">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics-compat.js"></script>
+    <script src="firebase-setup.js"></script>
+    <script src="auth/auth-service.js"></script>
+    <script src="auth/auth-ui.js"></script>
+    <script src="auth/advanced-auth-service.js"></script>
+    <script src="services/user-registration-service.js"></script>
+    <script src="services/advanced-event-service.js"></script>
+    <script src="services/advanced-notification-service.js"></script>
+    <script src="services/analytics-service.js"></script>
+    <script src="services/attendance-service.js"></script>
+    <script src="services/realtime-service.js"></script>
+    <script src="services/pwa-service.js"></script>
+    <script src="services/security-service.js"></script>
+    <script src="services/advanced-search-service.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('Service Worker registered:', registration);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+    
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --dark: #1e1e2c;
+            --light: #f8f9fa;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+            padding-top: 56px;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(67, 97, 238, 0.8), rgba(63, 55, 201, 0.8)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1500&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 0;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .event-card {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .event-date {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 8px;
+            padding: 8px 15px;
+            display: inline-block;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            transform: translateY(-2px);
+        }
+
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--dark), #2d2d44);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 50px;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .badge-tech { background: linear-gradient(135deg, #f72585, #b5179e); }
+        .badge-cultural { background: linear-gradient(135deg, #560bad, #7209b7); }
+        .badge-sports { background: linear-gradient(135deg, #06ffa5, #00b4d8); }
+        .badge-educational { background: linear-gradient(135deg, #ffbe0b, #fb5607); }
+        .badge-social { background: linear-gradient(135deg, #8338ec, #3a86ff); }
+        .badge-corporate { background: linear-gradient(135deg, #264653, #2a9d8f); }
+        .badge-placement { background: linear-gradient(135deg, #e63946, #f77f00); }
+        .badge-info { background: linear-gradient(135deg, #4cc9f0, #4361ee); }
+
+        .admin-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .search-filter {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .event-details-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        [data-theme="dark"] {
+            background-color: #1a1a2e;
+            color: #eee;
+        }
+
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .admin-panel,
+        [data-theme="dark"] .search-filter,
+        [data-theme="dark"] .modal-content {
+            background-color: #16213e;
+            color: #eee;
+        }
+
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select {
+            background-color: #0f3460;
+            border-color: #533483;
+            color: #eee;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-calendar-alt me-2"></i>
+                College Event Management System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#events">Events</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm ms-2" id="loginBtn">
+                            <i class="fas fa-sign-in-alt me-1"></i>Admin Login
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm ms-2" id="themeToggle">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Hero Section -->
+    <div class="container mt-4">
+        <div class="hero text-center p-5" data-aos="fade-up">
+            <h1 class="display-4 mb-4">College Event Management System</h1>
+            <p class="lead mb-4">Discover, Register, and Manage College Events Seamlessly</p>
+            <div class="d-flex justify-content-center gap-3">
+                <button class="btn btn-primary btn-lg" id="addEventBtn" style="display: none;">
+                    <i class="fas fa-plus me-2"></i>Add New Event
+                </button>
+                <button class="btn btn-outline-light btn-lg" href="#events">
+                    <i class="fas fa-search me-2"></i>Browse Events
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <section id="stats" class="mb-5">
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="stats-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <h3 class="mb-1 text-primary" id="totalEvents">0</h3>
+                                <p class="mb-0 text-muted">Total Events</p>
+                            </div>
+                            <div class="ms-3">
+                                <i class="fas fa-calendar fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <h3 class="mb-1 text-success" id="upcomingEvents">0</h3>
+                                <p class="mb-0 text-muted">Upcoming</p>
+                            </div>
+                            <div class="ms-3">
+                                <i class="fas fa-clock fa-2x text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card" data-aos="fade-up" data-aos-delay="300">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <h3 class="mb-1 text-info" id="totalRegistrations">0</h3>
+                                <p class="mb-0 text-muted">Registrations</p>
+                            </div>
+                            <div class="ms-3">
+                                <i class="fas fa-users fa-2x text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card" data-aos="fade-up" data-aos-delay="400">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <h3 class="mb-1 text-warning" id="activeUsers">0</h3>
+                                <p class="mb-0 text-muted">Active Users</p>
+                            </div>
+                            <div class="ms-3">
+                                <i class="fas fa-user-check fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Filter Section -->
+        <section class="search-filter mb-4" data-aos="fade-up">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="searchEvent" placeholder="Search events...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="filterCategory">
+                        <option value="all">All Categories</option>
+                        <option value="Technical">Technical</option>
+                        <option value="Cultural">Cultural</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Educational">Educational</option>
+                        <option value="Social">Social</option>
+                        <option value="Corporate">Corporate</option>
+                        <option value="Placement">Placement</option>
+                        <option value="Information">Information</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" id="clearFilters">
+                        <i class="fas fa-times me-2"></i>Clear
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Section -->
+        <section id="events" class="mb-5">
+            <h2 class="section-title" data-aos="fade-up">Upcoming Events</h2>
+            <div class="row" id="upcomingEventsContainer">
+                <!-- Events will be loaded here -->
+            </div>
+            
+            <h2 class="section-title mt-5" data-aos="fade-up">Past Events</h2>
+            <div class="row" id="expiredEventsContainer">
+                <!-- Past events will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Admin Section (Hidden by default) -->
+        <section id="admin" style="display: none;">
+            <div class="admin-panel mb-5" data-aos="fade-up">
+                <h2 class="section-title">Admin Panel</h2>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0">Manage Events</h5>
+                    <div>
+                        <button class="btn btn-primary me-2" id="addEventBtn2">
+                            <i class="fas fa-plus me-2"></i>Add New Event
+                        </button>
+                        <button class="btn btn-success me-2" id="exportBtn">
+                            <i class="fas fa-download me-2"></i>Export Data
+                        </button>
+                        <button class="btn btn-info" id="refreshBtn">
+                            <i class="fas fa-sync me-2"></i>Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Location</th>
+                                <th>Category</th>
+                                <th>Registrations</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminEventsTable">
+                            <!-- Events will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Admin Messages Section -->
+            <div class="admin-panel mb-5" data-aos="fade-up" data-aos-delay="100">
+                <h3 class="section-title">User Messages</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminMessagesTable">
+                            <!-- Messages will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="mb-5">
+            <div class="admin-panel" data-aos="fade-up">
+                <h2 class="section-title">About Event Management System</h2>
+                <div class="row">
+                    <div class="col-md-8">
+                        <p class="lead">Welcome to our comprehensive College Event Management System designed to streamline event organization and participation.</p>
+                        <h5 class="mt-4">Key Features:</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Easy event registration and management</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Real-time event updates and notifications</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Category-based event filtering</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Admin dashboard for event management</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Responsive design for all devices</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Dark mode support</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-calendar-alt fa-5x text-primary mb-3"></i>
+                            <h5>Join Our Community</h5>
+                            <p>Stay updated with all college events and never miss an opportunity!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="mb-5">
+            <div class="admin-panel" data-aos="fade-up">
+                <h2 class="section-title">Contact Us</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <form id="contactForm">
+                            <div class="mb-3">
+                                <label for="contactName" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="contactName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="contactEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="contactEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="contactMessage" class="form-label">Message</label>
+                                <textarea class="form-control" id="contactMessage" rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Send Message
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="ps-4">
+                            <h5 class="mb-3">Get in Touch</h5>
+                            <div class="mb-3">
+                                <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                <strong>Address:</strong><br>
+                                College Event Management Office<br>
+                                Main Campus Building, Room 101
+                            </div>
+                            <div class="mb-3">
+                                <i class="fas fa-phone text-primary me-2"></i>
+                                <strong>Phone:</strong><br>
+                                +91 1234567890
+                            </div>
+                            <div class="mb-3">
+                                <i class="fas fa-envelope text-primary me-2"></i>
+                                <strong>Email:</strong><br>
+                                events@college.edu
+                            </div>
+                            <div class="mb-3">
+                                <i class="fas fa-clock text-primary me-2"></i>
+                                <strong>Office Hours:</strong><br>
+                                Monday - Friday: 9:00 AM - 5:00 PM
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div class="modal fade" id="addEventModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="eventForm">
+                        <div class="mb-3">
+                            <label for="eventTitle" class="form-label">Event Name</label>
+                            <input type="text" class="form-control" id="eventTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="eventDescription" rows="3" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="eventDate" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="eventDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="eventTime" class="form-label">Time</label>
+                                <input type="time" class="form-control" id="eventTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventLocation" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="eventLocation" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventCategory" class="form-label">Category</label>
+                            <select class="form-select" id="eventCategory" required>
+                                <option value="">Select category</option>
+                                <option value="Technical">Technical</option>
+                                <option value="Cultural">Cultural</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Educational">Educational</option>
+                                <option value="Social">Social</option>
+                                <option value="Corporate">Corporate</option>
+                                <option value="Placement">Placement</option>
+                                <option value="Information">Information</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventImage" class="form-label">Event Image URL</label>
+                            <input type="url" class="form-control" id="eventImage" placeholder="https://images.unsplash.com/...">
+                            <div class="form-text">Leave empty for a random default image.</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveEventBtn">Save Event</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Details Modal -->
+    <div class="modal fade" id="eventDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Event Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="eventDetailsContent">
+                    <!-- Event details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="registerEventBtn">Register for Event</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal fade" id="registrationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Event Registration</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="registration-form">
+                        <h5 class="mb-4" id="registrationEventTitle">Register for Event</h5>
+                        <form id="registrationForm">
+                            <input type="hidden" id="registrationEventId">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentName" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="studentName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="studentEmail" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentPhone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="studentPhone" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentDepartment" class="form-label">Department</label>
+                                    <input type="text" class="form-control" id="studentDepartment" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentYear" class="form-label">Academic Year</label>
+                                    <select class="form-select" id="studentYear" required>
+                                        <option value="">Select Year</option>
+                                        <option value="1st Year">1st Year</option>
+                                        <option value="2nd Year">2nd Year</option>
+                                        <option value="3rd Year">3rd Year</option>
+                                        <option value="4th Year">4th Year</option>
+                                        <option value="Post Graduate">Post Graduate</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentRoll" class="form-label">Roll Number</label>
+                                    <input type="text" class="form-control" id="studentRoll" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="studentAddress" class="form-label">Address</label>
+                                <textarea class="form-control" id="studentAddress" rows="2" required></textarea>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="termsAgree" required>
+                                <label class="form-check-label" for="termsAgree">I agree to the terms and conditions</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Registration</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Registrations Modal -->
+    <div class="modal fade" id="viewRegistrationsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registered Students</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 id="regModalEventTitle" class="mb-3 text-primary"></h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Dept/Year</th>
+                                </tr>
+                            </thead>
+                            <tbody id="registrationsTableBody">
+                                <!-- Rows will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Admin Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="adminEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="adminEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="adminPassword" required>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="loginSubmitBtn">
+                        <span class="login-text">Login</span>
+                        <span class="login-spinner" style="display: none;">
+                            <i class="fas fa-spinner fa-spin me-2"></i>Logging in...
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5 class="mb-3">Event Management System</h5>
+                    <p>Your comprehensive platform for managing college events efficiently and effectively.</p>
+                    <div class="mt-3">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-linkedin fa-lg"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#events" class="text-white text-decoration-none">Events</a></li>
+                        <li class="mb-2"><a href="#about" class="text-white text-decoration-none">About</a></li>
+                        <li class="mb-2"><a href="#contact" class="text-white text-decoration-none">Contact</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Privacy Policy</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="mb-3">Contact Info</h5>
+                    <p class="mb-2"><i class="fas fa-envelope me-2"></i>events@college.edu</p>
+                    <p class="mb-2"><i class="fas fa-phone me-2"></i>+91 1234567890</p>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>Main Campus, Room 101</p>
+                </div>
+            </div>
+            <hr class="my-4 bg-white">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2026 College Event Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Wait for Firebase to initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Initialize AOS
+            AOS.init({
+                duration: 800,
+                once: true
+            });
+
+            // DOM elements
+            const upcomingEventsContainer = document.getElementById('upcomingEventsContainer');
+            const expiredEventsContainer = document.getElementById('expiredEventsContainer');
+            const adminEventsTable = document.getElementById('adminEventsTable');
+            const adminMessagesTable = document.getElementById('adminMessagesTable');
+            const eventForm = document.getElementById('eventForm');
+            const saveEventBtn = document.getElementById('saveEventBtn');
+            const totalEventsElem = document.getElementById('totalEvents');
+            const upcomingEventsElem = document.getElementById('upcomingEvents');
+            const totalRegistrationsElem = document.getElementById('totalRegistrations');
+            const addEventBtn = document.getElementById('addEventBtn');
+            const addEventBtn2 = document.getElementById('addEventBtn2');
+            const loginBtn = document.getElementById('loginBtn');
+            const searchEvent = document.getElementById('searchEvent');
+            const filterCategory = document.getElementById('filterCategory');
+            const eventDetailsModal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
+            const eventDetailsContent = document.getElementById('eventDetailsContent');
+            const registrationModal = new bootstrap.Modal(document.getElementById('registrationModal'));
+            const loginModalElement = new bootstrap.Modal(document.getElementById('loginModal'));
+            const viewRegistrationsModal = new bootstrap.Modal(document.getElementById('viewRegistrationsModal'));
+            const themeToggle = document.getElementById('themeToggle');
+            const ADMIN_EMAIL = 'admin@yourdomain.com';
+
+            // State
+            let events = [];
+            let registrations = [];
+            let isLoggedIn = false;
+            let currentUser = null;
+
+            // Dark mode toggle
+            try {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                document.body.setAttribute('data-theme', savedTheme);
+                
+                function updateThemeIcon(theme) {
+                    if (!themeToggle) return;
+                    const icon = themeToggle.querySelector('i');
+                    if (icon) {
+                        if (theme === 'dark') {
+                            icon.classList.remove('fa-moon');
+                            icon.classList.add('fa-sun');
+                        } else {
+                            icon.classList.remove('fa-sun');
+                            icon.classList.add('fa-moon');
+                        }
+                    }
+                }
+                
+                updateThemeIcon(savedTheme);
+
+                if (themeToggle) {
+                    themeToggle.addEventListener('click', () => {
+                        const currentTheme = document.body.getAttribute('data-theme');
+                        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                        document.body.setAttribute('data-theme', newTheme);
+                        localStorage.setItem('theme', newTheme);
+                        updateThemeIcon(newTheme);
+                    });
+                }
+            } catch (error) {
+                console.error('Dark mode setup error:', error);
+            }
+
+            // Initialize app - Firebase is already loaded from firebase-setup.js
+            // Use auth service for authentication
+            let auth, db, analytics;
+            
+            // Wait for auth service to be ready using event listener
+            window.addEventListener('authServiceReady', () => {
+                if (window.authService && window.authService.auth) {
+                    auth = window.authService.auth;
+                    db = window.authService.db;
+                    analytics = firebase.analytics ? firebase.analytics() : null;
+                    console.log("App initialized with auth service");
+                    console.log("Database initialized:", db);
+                    
+                    // Initialize authentication state listener
+                    initializeAuthListener();
+                    
+                    // Load initial data
+                    loadInitialData();
+                }
+            });
+            
+            // Load initial data after auth is ready
+            async function loadInitialData() {
+                try {
+                    console.log("Loading initial data...");
+                    await fetchEvents();
+                    await fetchRegistrations();
+                    updateStats();
+                    console.log("Initial data loaded successfully");
+                } catch (error) {
+                    console.error("Error loading initial data:", error);
+                }
+            }
+            
+            // Fallback: Check if auth service is already ready
+            if (window.authService && window.authService.auth) {
+                window.dispatchEvent(new CustomEvent('authServiceReady'));
+            }
+
+            // Initialize authentication state listener
+            function initializeAuthListener() {
+                auth.onAuthStateChanged(async (user) => {
+                    if (user) {
+                        if (user.email === ADMIN_EMAIL) {
+                            isLoggedIn = true;
+                            currentUser = user;
+                            console.log("Admin logged in:", user.email);
+                            updateUIForLoggedInUser();
+                            showToast('Welcome Admin!', 'success');
+                        } else {
+                            await auth.signOut();
+                            showToast('Only authorized admin can login.', 'warning');
+                        }
+                    } else {
+                        console.log("User logged out");
+                        updateUIForLoggedOutUser();
+                    }
+                });
+            }
+
+            // Show toast notification
+            function showToast(message, type = 'success') {
+                const toastContainer = document.querySelector('.toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast align-items-center text-bg-${type} border-0`;
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">×</button>
+                    </div>
+                `;
+                toastContainer.appendChild(toast);
+                const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+                bsToast.show();
+                toast.addEventListener('hidden.bs.toast', () => toast.remove());
+            }
+
+            // Format date
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', { 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric' 
+                });
+            }
+
+            // Get badge class for category
+            function getBadgeClass(category) {
+                const badgeClasses = {
+                    'Technical': 'badge-tech',
+                    'Cultural': 'badge-cultural',
+                    'Sports': 'badge-sports',
+                    'Educational': 'badge-educational',
+                    'Social': 'badge-social',
+                    'Corporate': 'badge-corporate',
+                    'Placement': 'badge-placement',
+                    'Information': 'badge-info'
+                };
+                return badgeClasses[category] || 'badge-primary';
+            }
+
+            // Fetch events from Firestore - FIXED
+            async function fetchEvents() {
+                try {
+                    const querySnapshot = await db.collection("events").get();
+                    events = [];
+                    querySnapshot.forEach((doc) => {
+                        events.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderEvents();
+                    if (isLoggedIn) renderAdminEvents();
+                } catch (error) {
+                    console.error("Error fetching events: ", error);
+                    showToast("Error loading events", "danger");
+                }
+            }
+
+            // Render events
+            function renderEvents() {
+                const currentDate = new Date();
+                const upcoming = events.filter(event => new Date(event.date) > currentDate);
+                const expired = events.filter(event => new Date(event.date) <= currentDate);
+
+                // Render upcoming events
+                if (upcomingEventsContainer) {
+                    upcomingEventsContainer.innerHTML = '';
+                    upcoming.forEach(event => {
+                        const eventCard = createEventCard(event, false);
+                        upcomingEventsContainer.appendChild(eventCard);
+                    });
+                }
+
+                // Render expired events
+                if (expiredEventsContainer) {
+                    expiredEventsContainer.innerHTML = '';
+                    expired.forEach(event => {
+                        const eventCard = createEventCard(event, true);
+                        expiredEventsContainer.appendChild(eventCard);
+                    });
+                }
+
+                // Update stats
+                if (totalEventsElem) totalEventsElem.textContent = events.length;
+                if (upcomingEventsElem) upcomingEventsElem.textContent = upcoming.length;
+                
+                // Initialize countdown timers
+                initializeCountdowns();
+            }
+
+            // Initialize all countdown timers
+            function initializeCountdowns() {
+                const countdownElements = document.querySelectorAll('.countdown-timer');
+                
+                countdownElements.forEach(element => {
+                    const eventDate = element.getAttribute('data-event-date');
+                    updateCountdown(element, eventDate);
+                });
+                
+                // Update countdowns every minute
+                setInterval(() => {
+                    document.querySelectorAll('.countdown-timer').forEach(element => {
+                        const eventDate = element.getAttribute('data-event-date');
+                        updateCountdown(element, eventDate);
+                    });
+                }, 60000); // Update every minute
+            }
+
+            // Update individual countdown
+            function updateCountdown(element, eventDate) {
+                const now = new Date();
+                const event = new Date(eventDate);
+                const diff = event - now;
+                
+                const countdownText = element.querySelector('.countdown-text');
+                
+                if (diff <= 0) {
+                    countdownText.textContent = 'Event Started';
+                    element.querySelector('.countdown-badge').className = 'countdown-badge bg-secondary text-white rounded p-2 small';
+                    return;
+                }
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                
+                let countdownTextContent = '';
+                if (days > 0) {
+                    countdownTextContent = `${days}d ${hours}h ${minutes}m`;
+                } else if (hours > 0) {
+                    countdownTextContent = `${hours}h ${minutes}m`;
+                } else {
+                    countdownTextContent = `${minutes}m`;
+                }
+                
+                countdownText.textContent = countdownTextContent;
+                
+                // Change color based on urgency
+                const badge = element.querySelector('.countdown-badge');
+                if (days <= 1) {
+                    badge.className = 'countdown-badge bg-danger text-white rounded p-2 small';
+                } else if (days <= 3) {
+                    badge.className = 'countdown-badge bg-warning text-dark rounded p-2 small';
+                } else {
+                    badge.className = 'countdown-badge bg-success text-white rounded p-2 small';
+                }
+            }
+
+            // Create event card element
+            function createEventCard(event, isExpired = false) {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 mb-4';
+                
+                // Calculate countdown for upcoming events
+                const countdownHtml = !isExpired ? `
+                    <div class="countdown-timer mb-2 text-center" data-event-date="${event.date}">
+                        <div class="countdown-badge bg-primary text-white rounded p-2 small">
+                            <i class="fas fa-hourglass-half me-1"></i>
+                            <span class="countdown-text">Loading...</span>
+                        </div>
+                    </div>
+                ` : '';
+                
+                col.innerHTML = `
+                    <div class="card event-card h-100 ${isExpired ? 'opacity-75' : ''}" data-event-id="${event.id}">
+                        <div class="card-body">
+                            ${countdownHtml}
+                            <div class="event-date mb-2">${formatDate(event.date)}</div>
+                            <h5 class="card-title">${event.title}</h5>
+                            <p class="card-text">${event.description}</p>
+                            <p class="mb-2"><i class="fas fa-clock me-2"></i>${event.time || 'TBD'}</p>
+                            <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>${event.location}</p>
+                            <span class="badge ${getBadgeClass(event.category)}">${event.category}</span>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <button class="btn btn-primary btn-sm w-100" onclick="showEventDetails('${event.id}')">
+                                <i class="fas fa-info-circle me-2"></i>View Details
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return col;
+            }
+
+            // Show event details
+            window.showEventDetails = async function(eventId) {
+                const event = events.find(e => e.id === eventId);
+                if (!event) return;
+
+                const imageUrl = event.image || `https://picsum.photos/seed/${eventId}/400/200.jpg`;
+                
+                eventDetailsContent.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <img src="${imageUrl}" alt="${event.title}" class="event-details-img">
+                        </div>
+                        <div class="col-md-6">
+                            <h4>${event.title}</h4>
+                            <p class="lead">${event.description}</p>
+                            <p><strong>Date:</strong> ${formatDate(event.date)}</p>
+                            <p><strong>Time:</strong> ${event.time || 'TBD'}</p>
+                            <p><strong>Location:</strong> ${event.location}</p>
+                            <p><strong>Category:</strong> <span class="badge ${getBadgeClass(event.category)}">${event.category}</span></p>
+                        </div>
+                    </div>
+                `;
+
+                eventDetailsModal.show();
+            };
+
+            // Render admin events table
+            function renderAdminEvents() {
+                if (!adminEventsTable) return;
+                
+                adminEventsTable.innerHTML = '';
+                events.forEach(event => {
+                    const regCount = registrations.filter(r => r.eventId === event.id).length;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${event.title}</td>
+                        <td>${formatDate(event.date)}</td>
+                        <td>${event.time || 'TBD'}</td>
+                        <td>${event.location}</td>
+                        <td><span class="badge ${getBadgeClass(event.category)}">${event.category}</span></td>
+                        <td>${regCount}</td>
+                        <td><span class="badge ${new Date(event.date) > new Date() ? 'bg-success' : 'bg-secondary'}">
+                            ${new Date(event.date) > new Date() ? 'Active' : 'Expired'}
+                        </span></td>
+                        <td>
+                            <button class="btn btn-sm btn-info me-1" onclick="showEventDetails('${event.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning me-1" onclick="viewRegistrations('${event.id}')">
+                                <i class="fas fa-users"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteEvent('${event.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    adminEventsTable.appendChild(row);
+                });
+            }
+
+            // View registrations for an event
+            window.viewRegistrations = function(eventId) {
+                const event = events.find(e => e.id === eventId);
+                if (!event) return;
+
+                const eventRegistrations = registrations.filter(r => r.eventId === eventId);
+                document.getElementById('regModalEventTitle').textContent = `Registrations for: ${event.title}`;
+                
+                const tbody = document.getElementById('registrationsTableBody');
+                tbody.innerHTML = '';
+                
+                eventRegistrations.forEach(reg => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${reg.name}</td>
+                        <td>${reg.email}</td>
+                        <td>${reg.phone}</td>
+                        <td>${reg.department}/${reg.year}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                viewRegistrationsModal.show();
+            };
+
+            // Add new event - FIXED
+            async function addNewEvent(eventData) {
+                try {
+                    const docRef = await db.collection("events").add(eventData);
+                    console.log("Document written with ID: ", docRef.id);
+                    await fetchEvents();
+                    bootstrap.Modal.getInstance(document.getElementById('addEventModal')).hide();
+                    showToast("Event added successfully!", "success");
+                } catch (error) {
+                    console.error("Error adding event: ", error);
+                    showToast("Error adding event", "danger");
+                }
+            }
+
+            // Delete event - FIXED
+            window.deleteEvent = async function(eventId) {
+                if (confirm('Are you sure you want to delete this event?')) {
+                    try {
+                        await db.collection("events").doc(eventId).delete();
+                        await fetchEvents();
+                        showToast("Event deleted successfully!", "success");
+                    } catch (error) {
+                        console.error("Error deleting event: ", error);
+                        showToast("Error deleting event", "danger");
+                    }
+                }
+            };
+
+            // Save event function
+            async function handleSaveEvent() {
+                console.log("Save event button clicked");
+                
+                if (!db) {
+                    console.error("Database not initialized");
+                    showToast("Database not ready. Please try again.", "danger");
+                    return;
+                }
+                
+                const title = document.getElementById('eventTitle').value;
+                const description = document.getElementById('eventDescription').value;
+                const date = document.getElementById('eventDate').value;
+                const time = document.getElementById('eventTime').value;
+                const location = document.getElementById('eventLocation').value;
+                const category = document.getElementById('eventCategory').value;
+                const image = document.getElementById('eventImage').value;
+
+                console.log("Event data:", { title, description, date, time, location, category });
+
+                if (!title || !description || !date || !time || !location || !category) {
+                    showToast("Please fill all required fields", "warning");
+                    return;
+                }
+
+                try {
+                    showToast("Saving event...", "info");
+                    
+                    const eventData = {
+                        title,
+                        description,
+                        date,
+                        time,
+                        location,
+                        category,
+                        image: image || `https://picsum.photos/seed/${title}/400/300.jpg`,
+                        createdAt: new Date().toISOString(),
+                        createdBy: currentUser ? currentUser.email : 'admin@demo.com'
+                    };
+
+                    console.log("Saving event to database:", eventData);
+                    
+                    const docRef = await db.collection("events").add(eventData);
+                    console.log("Event saved with ID:", docRef.id);
+                    
+                    await fetchEvents();
+                    
+                    // Reset form
+                    document.getElementById('eventForm').reset();
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addEventModal'));
+                    modal.hide();
+                    
+                    showToast("Event added successfully!", "success");
+                } catch (error) {
+                    console.error("Error adding event: ", error);
+                    showToast("Error adding event: " + error.message, "danger");
+                }
+            }
+
+            // Export data function
+            async function handleExportData() {
+                console.log("Export data button clicked");
+                
+                if (!db) {
+                    console.error("Database not initialized");
+                    showToast("Database not ready. Please try again.", "danger");
+                    return;
+                }
+                
+                try {
+                    showToast("Exporting data...", "info");
+                    
+                    const eventsSnapshot = await db.collection("events").get();
+                    const registrationsSnapshot = await db.collection("registrations").get();
+                    
+                    const events = eventsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    const registrations = registrationsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    
+                    const exportData = {
+                        events,
+                        registrations,
+                        exportedAt: new Date().toISOString(),
+                        exportedBy: currentUser ? currentUser.email : 'admin@demo.com'
+                    };
+                    
+                    console.log("Exporting data:", exportData);
+                    
+                    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `college-events-export-${new Date().toISOString().split('T')[0]}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    
+                    showToast("Data exported successfully!", "success");
+                } catch (error) {
+                    console.error("Error exporting data: ", error);
+                    showToast("Error exporting data: " + error.message, "danger");
+                }
+            }
+
+            // Refresh function
+            async function handleRefresh() {
+                console.log("Refresh button clicked");
+                
+                if (!db) {
+                    console.error("Database not initialized");
+                    showToast("Database not ready. Please try again.", "danger");
+                    return;
+                }
+                
+                try {
+                    showToast("Refreshing data...", "info");
+                    await fetchEvents();
+                    await fetchRegistrations();
+                    updateStats();
+                    showToast("Data refreshed successfully!", "success");
+                } catch (error) {
+                    console.error("Error refreshing data: ", error);
+                    showToast("Error refreshing data: " + error.message, "danger");
+                }
+            }
+
+            // Login handler
+            async function handleLogin() {
+                console.log("Login handler called");
+                const email = document.getElementById('adminEmail').value;
+                const password = document.getElementById('adminPassword').value;
+                const loginBtn = document.getElementById('loginSubmitBtn');
+                const loginText = loginBtn.querySelector('.login-text');
+                const loginSpinner = loginBtn.querySelector('.login-spinner');
+
+                if (!email || !password) {
+                    showToast("Please enter email and password", "warning");
+                    return;
+                }
+
+                // Show loading state
+                loginBtn.disabled = true;
+                loginText.style.display = 'none';
+                loginSpinner.style.display = 'inline';
+
+                try {
+                    console.log("Attempting login with:", email);
+                    
+                    // Use auth service instead of direct Firebase auth
+                    const result = await window.authService.login(email, password);
+                    
+                    if (!result.success) {
+                        showToast(result.error, "danger");
+                        return;
+                    }
+                    
+                    const loggedInEmail = result.user?.email || '';
+                    if (loggedInEmail !== ADMIN_EMAIL) {
+                        await window.authService.logout();
+                        showToast("You are not authorized as admin", "warning");
+                        return;
+                    }
+
+                    console.log("Login successful:", loggedInEmail);
+                    loginModalElement.hide();
+                    showToast("Login successful!", "success");
+                } catch (error) {
+                    console.error("Login error:", error);
+                    let errorMessage = "Login failed";
+                    
+                    if (error.code === 'auth/user-not-found') {
+                        errorMessage = "User not found. Please check your credentials.";
+                    } else if (error.code === 'auth/wrong-password') {
+                        errorMessage = "Incorrect password. Please try again.";
+                    } else if (error.code === 'auth/too-many-requests') {
+                        errorMessage = "Too many failed attempts. Please try again later.";
+                    } else if (error.message) {
+                        errorMessage = error.message;
+                    }
+                    
+                    showToast(errorMessage, "danger");
+                } finally {
+                    // Hide loading state
+                    loginBtn.disabled = false;
+                    loginText.style.display = 'inline';
+                    loginSpinner.style.display = 'none';
+                }
+            }
+
+            // Show event details function
+            window.showEventDetails = function(eventId) {
+                console.log("Showing event details for:", eventId);
+                const event = events.find(e => e.id === eventId);
+                if (!event) return;
+
+                const detailsContent = document.getElementById('eventDetailsContent');
+                detailsContent.innerHTML = `
+                    <div class="event-details">
+                        <div class="event-details-img mb-3">
+                            <img src="${event.image || `https://picsum.photos/seed/${event.title}/600/300.jpg`}" 
+                                 class="img-fluid rounded" alt="${event.title}">
+                        </div>
+                        <h4 class="mb-3">${event.title}</h4>
+                        <div class="event-meta mb-3">
+                            <p><i class="fas fa-calendar me-2"></i><strong>Date:</strong> ${formatDate(event.date)}</p>
+                            <p><i class="fas fa-clock me-2"></i><strong>Time:</strong> ${event.time || 'TBD'}</p>
+                            <p><i class="fas fa-map-marker-alt me-2"></i><strong>Location:</strong> ${event.location}</p>
+                            <p><i class="fas fa-tag me-2"></i><strong>Category:</strong> 
+                                <span class="badge ${getBadgeClass(event.category)}">${event.category}</span>
+                            </p>
+                        </div>
+                        <div class="event-description">
+                            <h5>Description</h5>
+                            <p>${event.description}</p>
+                        </div>
+                    </div>
+                `;
+
+                // Set event ID for registration
+                document.getElementById('registrationEventId').value = eventId;
+                document.getElementById('registrationEventTitle').textContent = `Register for: ${event.title}`;
+
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
+                modal.show();
+            };
+
+            // Handle register event button
+            function handleRegisterEvent() {
+                console.log("Register event button clicked");
+                const eventId = document.getElementById('registrationEventId').value;
+                
+                if (!eventId) {
+                    showToast("No event selected", "warning");
+                    return;
+                }
+
+                // Close details modal and open registration modal
+                const detailsModal = bootstrap.Modal.getInstance(document.getElementById('eventDetailsModal'));
+                if (detailsModal) detailsModal.hide();
+
+                const registrationModal = new bootstrap.Modal(document.getElementById('registrationModal'));
+                registrationModal.show();
+            }
+
+            // Handle registration form submission
+            async function handleRegistrationSubmit(e) {
+                e.preventDefault();
+                console.log("Registration form submitted");
+
+                if (!db) {
+                    console.error("Database not initialized");
+                    showToast("Database not ready. Please try again.", "danger");
+                    return;
+                }
+
+                const eventId = document.getElementById('registrationEventId').value;
+                const studentName = document.getElementById('studentName').value;
+                const studentEmail = document.getElementById('studentEmail').value;
+                const studentPhone = document.getElementById('studentPhone').value;
+                const studentDepartment = document.getElementById('studentDepartment').value;
+                const studentYear = document.getElementById('studentYear').value;
+                const studentRoll = document.getElementById('studentRoll').value;
+                const studentAddress = document.getElementById('studentAddress').value;
+                const termsAgree = document.getElementById('termsAgree').checked;
+
+                if (!termsAgree) {
+                    showToast("Please agree to the terms and conditions", "warning");
+                    return;
+                }
+
+                try {
+                    showToast("Submitting registration...", "info");
+
+                    const registrationData = {
+                        eventId,
+                        studentName,
+                        studentEmail,
+                        studentPhone,
+                        studentDepartment,
+                        studentYear,
+                        studentRoll,
+                        studentAddress,
+                        registeredAt: new Date().toISOString()
+                    };
+
+                    console.log("Saving registration:", registrationData);
+
+                    const docRef = await db.collection("registrations").add(registrationData);
+                    console.log("Registration saved with ID:", docRef.id);
+
+                    // Reset form
+                    document.getElementById('registrationForm').reset();
+
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('registrationModal'));
+                    modal.hide();
+
+                    showToast("Registration successful! You will receive a confirmation email.", "success");
+                } catch (error) {
+                    console.error("Error submitting registration:", error);
+                    showToast("Error submitting registration: " + error.message, "danger");
+                }
+            }
+
+            // Logout handler
+            async function handleLogout() {
+                try {
+                    await window.authService.logout();
+                    console.log("Logout successful");
+                    showToast("Logged out successfully", "info");
+                } catch (error) {
+                    console.error("Logout error:", error);
+                    showToast("Logout failed", "danger");
+                }
+            }
+
+            // Update UI for logged in user
+            function updateUIForLoggedInUser() {
+                const adminSection = document.getElementById('admin');
+                
+                if (adminSection) adminSection.style.display = 'block';
+                isLoggedIn = true;
+                
+                if (addEventBtn) addEventBtn.style.display = 'inline-block';
+                if (addEventBtn2) addEventBtn2.style.display = 'inline-block';
+                
+                if (loginBtn) {
+                    loginBtn.innerHTML = '<i class="fas fa-sign-out-alt me-1"></i>Logout';
+                    loginBtn.onclick = handleLogout;
+                }
+                
+                renderAdminEvents();
+            }
+
+            // Update UI for logged out user
+            function updateUIForLoggedOutUser() {
+                const adminSection = document.getElementById('admin');
+                
+                if (adminSection) adminSection.style.display = 'none';
+                isLoggedIn = false;
+                currentUser = null;
+                
+                if (addEventBtn) addEventBtn.style.display = 'none';
+                if (addEventBtn2) addEventBtn2.style.display = 'none';
+                
+                if (loginBtn) {
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt me-1"></i>Admin Login';
+                    loginBtn.onclick = () => loginModalElement.show();
+                }
+            }
+
+            // Event listeners
+            if (loginBtn) {
+                loginBtn.addEventListener('click', () => {
+                    if (isLoggedIn) {
+                        handleLogout();
+                    } else {
+                        loginModalElement.show();
+                    }
+                });
+            }
+
+            // Login form submit
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    handleLogin();
+                });
+            }
+
+            // Admin panel event listeners
+            if (addEventBtn) {
+                addEventBtn.addEventListener('click', () => {
+                    const modal = new bootstrap.Modal(document.getElementById('addEventModal'));
+                    modal.show();
+                });
+            }
+
+            if (addEventBtn2) {
+                addEventBtn2.addEventListener('click', () => {
+                    const modal = new bootstrap.Modal(document.getElementById('addEventModal'));
+                    modal.show();
+                });
+            }
+
+            if (saveEventBtn) {
+                saveEventBtn.addEventListener('click', handleSaveEvent);
+            }
+
+            // Export data button
+            const exportBtn = document.getElementById('exportBtn');
+            if (exportBtn) {
+                exportBtn.addEventListener('click', handleExportData);
+            }
+
+            // Refresh button
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', handleRefresh);
+            }
+
+            // Registration button
+            const registerEventBtn = document.getElementById('registerEventBtn');
+            if (registerEventBtn) {
+                registerEventBtn.addEventListener('click', handleRegisterEvent);
+            }
+
+            // Registration form
+            const registrationForm = document.getElementById('registrationForm');
+            if (registrationForm) {
+                registrationForm.addEventListener('submit', handleRegistrationSubmit);
+            }
+
+            // Fetch registrations from Firestore - FIXED
+            async function fetchRegistrations() {
+                try {
+                    const querySnapshot = await db.collection("registrations").get();
+                    registrations = [];
+                    querySnapshot.forEach((doc) => {
+                        registrations.push({ id: doc.id, ...doc.data() });
+                    });
+                } catch (error) {
+                    console.error("Error fetching registrations: ", error);
+                    showToast("Error loading registrations", "danger");
+                }
+            }
+
+            // Initialize the app
+            await fetchEvents();
+            await fetchRegistrations();
+            
+            // Set initial UI state
+            if (isLoggedIn) {
+                updateUIForLoggedInUser();
+            } else {
+                updateUIForLoggedOutUser();
+            }
+
+            console.log("Application initialized successfully");
+        });
+    </script>
+</body>
+</html>

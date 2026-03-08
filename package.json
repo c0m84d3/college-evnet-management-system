@@ -1,0 +1,85 @@
+{
+  "name": "college-event-management-system",
+  "version": "1.0.0",
+  "description": "A comprehensive college event management system with authentication, real-time updates, and email notifications",
+  "main": "public/index.html",
+  "scripts": {
+    "start": "firebase serve --only hosting",
+    "deploy": "firebase deploy",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy:functions": "firebase deploy --only functions",
+    "test": "mocha tests/comprehensive.test.js",
+    "test:watch": "mocha tests/**/*.test.js --watch",
+    "test:coverage": "nyc mocha tests/**/*.test.js",
+    "lint": "eslint . --ext .js",
+    "lint:fix": "eslint . --ext .js --fix",
+    "build": "npm run lint && npm run test",
+    "emulators": "firebase emulators:start",
+    "functions:serve": "cd functions && npm run serve"
+  },
+  "dependencies": {
+    "@firebase/messaging": "^0.12.24",
+    "chart.js": "^4.5.1",
+    "crypto-js": "^4.2.0",
+    "firebase": "^12.8.0",
+    "moment": "^2.30.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "chai": "^4.3.7",
+    "eslint": "^8.36.0",
+    "eslint-config-standard": "^17.0.0",
+    "eslint-plugin-import": "^2.27.5",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-promise": "^6.1.1",
+    "firebase-tools": "^13.0.0",
+    "mocha": "^10.2.0",
+    "nyc": "^15.1.0",
+    "sinon": "^15.0.1",
+    "supertest": "^6.3.3"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/college-event-management-system.git"
+  },
+  "keywords": [
+    "college",
+    "event-management",
+    "firebase",
+    "authentication",
+    "real-time",
+    "email-notifications"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "nyc": {
+    "exclude": [
+      "tests/**",
+      "node_modules/**",
+      "coverage/**"
+    ],
+    "reporter": [
+      "text",
+      "html"
+    ]
+  },
+  "eslintConfig": {
+    "extends": "standard",
+    "env": {
+      "browser": true,
+      "node": true,
+      "mocha": true
+    },
+    "globals": {
+      "firebase": "readonly",
+      "fetch": "readonly",
+      "alert": "readonly",
+      "prompt": "readonly",
+      "confirm": "readonly"
+    }
+  }
+}

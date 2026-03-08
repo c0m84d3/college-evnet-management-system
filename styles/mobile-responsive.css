@@ -1,0 +1,454 @@
+/* Mobile Responsive Styles for College Event Management System */
+
+/* Base Mobile Styles */
+@media (max-width: 768px) {
+    /* Typography */
+    body {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+    
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.3rem; }
+    h4 { font-size: 1.1rem; }
+    
+    /* Navbar */
+    .navbar {
+        padding: 0.5rem 1rem;
+    }
+    
+    .navbar-brand {
+        font-size: 1.2rem !important;
+    }
+    
+    .navbar-nav {
+        text-align: center;
+        padding: 1rem 0;
+    }
+    
+    .navbar-nav .nav-item {
+        margin: 0.25rem 0;
+    }
+    
+    .navbar-nav .btn {
+        width: 100%;
+        margin: 0.25rem 0;
+    }
+    
+    /* Hero Section */
+    .hero {
+        padding: 40px 0;
+        margin-bottom: 20px;
+    }
+    
+    .hero h1 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .hero p {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .hero .btn {
+        width: 100%;
+        margin: 0.5rem 0;
+        padding: 12px 20px;
+        font-size: 1rem;
+    }
+    
+    /* Cards */
+    .card {
+        margin-bottom: 1rem;
+        border-radius: 8px;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .event-card {
+        margin-bottom: 1rem;
+    }
+    
+    .event-card .card-title {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .event-card .card-text {
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .event-card .btn {
+        font-size: 0.85rem;
+        padding: 8px 12px;
+        margin: 0.25rem 0;
+    }
+    
+    /* Grid System */
+    .container {
+        padding: 0 15px;
+    }
+    
+    .row {
+        margin: 0 -5px;
+    }
+    
+    .col-md-4 {
+        padding: 0 5px;
+        margin-bottom: 10px;
+    }
+    
+    /* Forms */
+    .form-control, .form-select {
+        font-size: 16px; /* Prevents zoom on iOS */
+        padding: 12px;
+        border-radius: 8px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .btn {
+        padding: 12px 20px;
+        font-size: 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+    
+    /* Modals */
+    .modal-dialog {
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+    }
+    
+    .modal-content {
+        border-radius: 12px;
+    }
+    
+    .modal-header {
+        padding: 1rem;
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+    
+    .modal-footer {
+        padding: 1rem;
+        flex-direction: column;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+        margin: 0.25rem 0;
+    }
+    
+    /* Tables */
+    .table {
+        font-size: 0.85rem;
+    }
+    
+    .table th,
+    .table td {
+        padding: 0.5rem;
+        vertical-align: middle;
+    }
+    
+    .table-responsive {
+        border-radius: 8px;
+    }
+    
+    /* Charts */
+    .chart-container {
+        height: 300px !important;
+        margin: 1rem 0;
+    }
+    
+    /* Admin Panel */
+    .admin-panel {
+        padding: 1rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+    }
+    
+    .stats-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Search and Filter */
+    .search-filter {
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+    }
+    
+    .search-filter .form-control,
+    .search-filter .form-select {
+        margin-bottom: 0.75rem;
+    }
+    
+    /* Footer */
+    footer {
+        padding: 30px 0 15px;
+        text-align: center;
+    }
+    
+    footer .row {
+        text-align: center;
+    }
+    
+    footer h5 {
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+    
+    footer ul {
+        padding: 0;
+        list-style: none;
+    }
+    
+    footer ul li {
+        margin: 0.5rem 0;
+    }
+    
+    /* Badges */
+    .badge {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+    }
+    
+    /* Pagination */
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .page-link {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+    
+    /* Toast Notifications */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 10px;
+        left: 10px;
+        z-index: 1050;
+    }
+    
+    .toast {
+        margin-bottom: 0.5rem;
+        border-radius: 8px;
+    }
+    
+    /* Loading States */
+    .spinner-border {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+    
+    /* Event Registration */
+    .registration-form {
+        padding: 1rem;
+    }
+    
+    .registration-form .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    /* Contact Form */
+    .contact-form {
+        padding: 1rem;
+    }
+    
+    /* Dark Mode Mobile Adjustments */
+    [data-theme="dark"] .card {
+        background-color: #1e1e1e;
+        color: #e0e0e0;
+    }
+    
+    [data-theme="dark"] .form-control,
+    [data-theme="dark"] .form-select {
+        background-color: #2d2d2d;
+        border-color: #444;
+        color: #fff;
+    }
+    
+    [data-theme="dark"] .modal-content {
+        background-color: #1e1e1e;
+        color: #e0e0e0;
+    }
+    
+    /* Touch-friendly adjustments */
+    .btn, .card, .form-control, .form-select {
+        min-height: 44px; /* iOS touch target minimum */
+    }
+    
+    /* Horizontal scroll for tables on mobile */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Hide/Show elements on mobile */
+    .mobile-only {
+        display: block !important;
+    }
+    
+    .mobile-hidden {
+        display: none !important;
+    }
+    
+    .desktop-only {
+        display: none !important;
+    }
+}
+
+/* Small Phones (320px - 480px) */
+@media (max-width: 480px) {
+    .container {
+        padding: 0 10px;
+    }
+    
+    .hero {
+        padding: 30px 0;
+    }
+    
+    .hero h1 {
+        font-size: 1.6rem;
+    }
+    
+    .card-body {
+        padding: 0.75rem;
+    }
+    
+    .btn {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+    
+    .form-control, .form-select {
+        padding: 10px;
+        font-size: 16px;
+    }
+    
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+    
+    .toast-container {
+        top: 10px;
+        right: 5px;
+        left: 5px;
+    }
+}
+
+/* Tablets (481px - 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+    .col-md-4 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    
+    .hero h1 {
+        font-size: 2.2rem;
+    }
+    
+    .chart-container {
+        height: 350px !important;
+    }
+}
+
+/* Large Tablets and Small Desktops (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .mobile-only {
+        display: none !important;
+    }
+    
+    .mobile-hidden {
+        display: block !important;
+    }
+    
+    .desktop-only {
+        display: block !important;
+    }
+}
+
+/* Landscape Mode Adjustments */
+@media (max-width: 768px) and (orientation: landscape) {
+    .hero {
+        padding: 20px 0;
+    }
+    
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+    
+    .modal-dialog {
+        margin: 1rem auto;
+        max-width: 90%;
+    }
+}
+
+/* High DPI Displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .navbar-brand img,
+    .event-card img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    .card:hover {
+        transform: none !important;
+    }
+    
+    .btn:hover {
+        transform: none !important;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .navbar,
+    .btn,
+    .modal,
+    .toast-container,
+    footer {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #000;
+        break-inside: avoid;
+    }
+    
+    body {
+        font-size: 12pt;
+        line-height: 1.4;
+        color: #000;
+        background: #fff;
+    }
+}
